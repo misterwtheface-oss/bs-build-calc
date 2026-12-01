@@ -1,6 +1,7 @@
 # Batomon Showdown Planner — progress
 
 ## Open
+- [ ] Move onto the shared synergy-graph scripts (2026-12-01, rule A-synergy-graph): adapter from facets.py to graph_input.json, positional scopes / `needs` into tools/graph_rules.py, diff against build_entities.py links first (`skill_vault/synergy-graph/references/prior-art.md` § Migrating).
 - [ ] User review of the link tags (`_bs_extract/data/entities_audit.md` lists every channel; tags in `tools/tags/facets.py`), one effect at a time like the HMD Dude audit. Known soft spots: Zenith Stone boosts every stat gain (no permanent / battle-only split yet), Level 3+ gates are not checked, Cast links from team-wide speed effects are broad.
 - [ ] Ability text in the game's own wording: the loc templates (`monster.ability.*`) need each script's `get_description` values; the planner shows the extract's plain text with the chosen level's numbers.
 - [ ] Battle numbers on the board (team HP for the day, cooldowns after speed buffs, output per cast) from 01_battle.md formulas.
