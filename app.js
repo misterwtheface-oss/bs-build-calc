@@ -513,7 +513,24 @@ function closeLayer() {
   else if (top === "sel" || top === "bm") { ovl.classList.add("hidden"); ovl.innerHTML = ""; state.sel = null; state.bm = null; renderApp(); }
 }
 function closeTop() { if (layers.length) history.back(); }
-addEventListener("popstate", () => { if (layers.length) closeLayer(); });
+// installed app only: an exit sentinel under the layers, so Back on the bare planner asks once before leaving
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+let exitAt = 0;
+if (standalone) history.pushState({ layer: 0 }, "");
+function toast(msg) {
+  const t = document.createElement("div");
+  t.className = "toast panel"; t.textContent = msg;
+  document.body.append(t);
+  setTimeout(() => t.remove(), 2000);
+}
+addEventListener("popstate", () => {
+  if (layers.length) return closeLayer();
+  if (!standalone) return;
+  if (Date.now() - exitAt < 2000) return history.back();
+  exitAt = Date.now();
+  history.pushState({ layer: 0 }, "");
+  toast("Press Back again to exit");
+});
 addEventListener("keydown", (e) => { if (e.key === "Escape") closeTop(); });
 
 // ---------- events (one delegated handler per root)

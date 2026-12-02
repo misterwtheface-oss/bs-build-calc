@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#106373" />
   <title>Batomon Showdown Planner</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/app/icon-192.png?v=abb039ef" />
+  <link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png?v=36798a72" />
+  <link rel="manifest" href="manifest.webmanifest?v=e8dbfb2d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="BS Planner" />
   <link rel="preload" href="assets/fonts/Guilty_Treasure.otf?v=eae78ad0" as="font" type="font/otf" crossorigin />
   <link rel="preload" href="assets/fonts/Primary_School.otf?v=2bf8ca27" as="font" type="font/otf" crossorigin />
   <style>
@@ -40,7 +45,7 @@
       --t-under: url('assets/ui/scroll_bar_under.png?v=0675d7fa');
     }
   </style>
-  <link rel="stylesheet" href="styles.css?v=bb7d611a" />
+  <link rel="stylesheet" href="styles.css?v=5f8bc022" />
 </head>
 <body>
   <div id="app"></div>
@@ -48,7 +53,7 @@
   <div id="detail-overlay-root" class="hidden"></div>
   <datalist id="terms"></datalist>
   <script src="data.js?v=00692bdb"></script>
-  <script src="app.js?v=822f745d" defer></script>
+  <script src="app.js?v=b5cb9d01" defer></script>
   <script>
     if ("serviceWorker" in navigator && location.protocol === "https:") {
       addEventListener("load", () => navigator.serviceWorker.register("sw.js"));

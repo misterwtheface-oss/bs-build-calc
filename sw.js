@@ -27,7 +27,7 @@
 
   Rename ACRONYM in the cache names below. BUILD is stamped by tools/build_data.py.
 */
-const BUILD = "069e6539";
+const BUILD = "c63df407";
 const SHELL = `bs-shell-${BUILD}`;
 const ASSETS = "bs-assets"; // stable across deploys; versioned internally by the list
 const KEEP = new Set([SHELL, ASSETS]);
@@ -106,9 +106,9 @@ async function precacheAssets() {
   }
   const cache = await caches.open(ASSETS);
   const marker = await cache.match(LIST_MARKER);
-  if (marker && (await marker.text()) === list.v) return; // already precached for this version
+  if (marker && (await marker.text()) === list.version) return; // already precached for this version
 
-  const urls = list.urls || [];
+  const urls = list.assets || [];
   const CHUNK = 80;
   for (let i = 0; i < urls.length; i += CHUNK) {
     await Promise.all(
@@ -124,7 +124,11 @@ async function precacheAssets() {
       })
     );
   }
-  await cache.put(LIST_MARKER, new Response(list.v));
+  // drop art from older builds (each changed file is a new ?v= URL, so old copies would pile up)
+  const keep = new Set(urls.map((u) => new URL(u, self.registration.scope).href));
+  for (const req of await cache.keys())
+    if (!keep.has(req.url) && !req.url.includes("/assets/app/") && !req.url.endsWith(LIST_MARKER)) await cache.delete(req);
+  await cache.put(LIST_MARKER, new Response(list.version));
 }
 
 self.addEventListener("message", (e) => {

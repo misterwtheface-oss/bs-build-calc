@@ -21,7 +21,7 @@ X = os.path.join(WS, "_bs_extract")
 REC = os.path.join(X, "recovered")
 STRICT = "--strict" in sys.argv
 errors, warnings = [], []
-copied = {}  # res path -> app path with ?v=
+copied = {}  # app path -> its ?v= hash (precache-list.json holds the versioned URLs the app requests)
 
 # UI textures the stylesheet uses (fixed names under assets/ui/), fonts under assets/fonts/
 UI = ["common/panel_container_bg.png", "common/section_panel_bg.png", "common/section_inner_panel_bg.png",
@@ -60,7 +60,7 @@ def copy(res, dest_rel):
     if not os.path.isfile(dest) or ver(dest) != ver(src):
         shutil.copyfile(src, dest)
     rel = "assets/" + dest_rel
-    copied[rel] = True
+    copied[rel] = ver(dest)
     return "%s?v=%s" % (rel, ver(dest))
 
 
@@ -86,7 +86,7 @@ def main():
                                   b.point(lambda v: v * c[2] // 255), a))
         dest = os.path.join(APP, "assets", "ui", "frame_r%d.png" % (i + 1))
         im.save(dest)
-        copied["assets/ui/frame_r%d.png" % (i + 1)] = True
+        copied["assets/ui/frame_r%d.png" % (i + 1)] = ver(dest)
         ui["frame_r%d" % (i + 1)] = "assets/ui/frame_r%d.png?v=%s" % (i + 1, ver(dest))
     for name in FONTS:
         copy("assets/ui/fonts/" + name, "fonts/" + name.replace(" ", "_"))
@@ -188,8 +188,8 @@ def main():
     with open(os.path.join(APP, "data.js"), "w", encoding="utf-8", newline="\n") as f:
         f.write(js)
 
-    # precache list for the service worker (offline art), versioned by its own content
-    lst = sorted(copied)
+    # precache list for the service worker (offline art): the exact ?v= URLs the app requests, versioned by their hash
+    lst = ["%s?v=%s" % (k, copied[k]) for k in sorted(copied)]
     with open(os.path.join(APP, "precache-list.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump({"version": hashlib.md5("\n".join(lst).encode()).hexdigest()[:8], "assets": lst}, f, indent=0)
     # stale assets: anything under assets/ this build did not write
@@ -198,6 +198,13 @@ def main():
             rel = os.path.relpath(os.path.join(root, n), APP).replace(os.sep, "/")
             if rel not in copied and not rel.startswith("assets/app/"):
                 os.remove(os.path.join(root, n))
+    # installability (PWA tier 2): the game's own launcher icon (8 screen px per art pixel, 1-pixel white frame cut off)
+    sys.path.insert(0, os.path.join(WS, "tools", "app"))
+    from pwa import write_install
+    write_install(APP, os.path.join(REC, "assets", "client_icon", "client_icon_256x256.png"), {
+        "name": "Batomon Showdown Planner", "short_name": "BS Planner",
+        "description": "Plan Batomon Showdown teams: monsters, trinkets, items, trainers and their synergies.",
+        "background_color": "#106373", "theme_color": "#106373"}, pixel=8, crop=(8, 8, 248, 248))
     subprocess.run([sys.executable, os.path.join(WS, "tools", "app", "stamp_cache.py"), APP], check=True)
     print("data.js %d KB: %d species, %d trinkets, %d items, %d trainers, %d links, %d edges, %d assets" % (
         len(js) // 1024, len(species), len(trinkets), len(items), len(trainers), len(links), len(edges), len(lst)))
